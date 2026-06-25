@@ -7,8 +7,8 @@ Flow (matches the architecture slide in the deck):
   User Intent -> LangChain Orchestration -> SQL Generation -> Supabase (Postgres)
               -> Result Validation -> Final NL Answer
 
-Supports either Anthropic (Claude) or OpenAI (GPT-4o) as the underlying LLM,
-selected via LLM_PROVIDER in the environment. Defaults to Anthropic.
+LLM: Google Gemini, via langchain-google-genai. Requires GOOGLE_API_KEY
+(your Gemini API key from Google AI Studio) to be set in the environment.
 """
 
 from __future__ import annotations
@@ -33,37 +33,45 @@ class AgentResponse:
 
 
 def _get_llm():
-    """Lazily build the chat model so importing this module never requires
-    API keys to be present (useful for tests / running the validator alone)."""
-    provider = os.environ.get("LLM_PROVIDER", "anthropic").lower()
+    """Lazily build the Gemini chat model so importing this module never
+    requires an API key to be present (useful for tests / running the
+    validator alone, which don't touch the LLM at all)."""
+    from langchain_google_genai import ChatGoogleGenerativeAI
 
-    if provider == "anthropic":
-        from langchain_anthropic import ChatAnthropic
-
-        return ChatAnthropic(
-            model=os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-6"),
-            temperature=0,
+    api_key = os.environ.get("GOOGLE_API_KEY")
+    if not api_key:
+        raise RuntimeError(
+            "GOOGLE_API_KEY is not set. Copy .env.example to .env and add "
+            "your Gemini API key from https://aistudio.google.com/apikey"
         )
-    elif provider == "openai":
-        from langchain_openai import ChatOpenAI
 
-        return ChatOpenAI(
-            model=os.environ.get("OPENAI_MODEL", "gpt-4o"),
-            temperature=0,
-        )
-    else:
-        raise ValueError(f"Unknown LLM_PROVIDER: {provider!r}")
+    return ChatGoogleGenerativeAI(
+        model=os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite"),
+        google_api_key=api_key,
+        temperature=0,
+    )
 
 
+from tenacity import retry, stop_after_attempt, wait_exponential
+
+def _extract_text(content) -> str:
+    """Safely extract text from LangChain's response.content, which can be a string or a list."""
+    if isinstance(content, list):
+        # Join text from all blocks if it's a list of dictionaries
+        return "".join([block.get("text", "") if isinstance(block, dict) else str(block) for block in content]).strip()
+    return str(content).strip()
+
+# Retries up to 3 times. Waits 2s, then 4s, then gives up if it's still failing.
+@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=10))
 def _generate_sql(llm, question: str) -> str:
     messages = [
         ("system", prompts.SQL_GENERATION_SYSTEM_PROMPT),
         ("human", prompts.build_sql_prompt(question)),
     ]
     response = llm.invoke(messages)
-    return response.content.strip()
+    return _extract_text(response.content)
 
-
+@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=10))
 def _synthesize_answer(llm, question: str, sql: str, df: pd.DataFrame) -> str:
     result_markdown = df.head(50).to_markdown(index=False) if not df.empty else "(no rows returned)"
     messages = [
@@ -71,7 +79,7 @@ def _synthesize_answer(llm, question: str, sql: str, df: pd.DataFrame) -> str:
         ("human", prompts.build_answer_prompt(question, sql, result_markdown)),
     ]
     response = llm.invoke(messages)
-    return response.content.strip()
+    return _extract_text(response.content)
 
 
 def ask(question: str) -> AgentResponse:

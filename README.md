@@ -92,7 +92,7 @@ pip install -r requirements.txt
 
 ```bash
 cp .env.example .env
-# then fill in DATABASE_URL and your LLM API key (Anthropic or OpenAI)
+# then fill in DATABASE_URL and your Gemini API key (from Google AI Studio)
 ```
 
 **4. (Re)generate the dataset (optional — CSVs are already included)**
