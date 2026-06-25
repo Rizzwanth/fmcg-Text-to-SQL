@@ -1,0 +1,16 @@
+product_id,product_name,brand,category,sub_category,pack_size_ml,unit_price
+BEV-001,ZenithCo Lemon Soda 500ml,ZenithCo,Carbonated,Lemon Soda,500,1.49
+BEV-002,Verve Lemon Soda 250ml,Verve,Carbonated,Lemon Soda,250,0.77
+BEV-003,RiverBrand Energy Shot 750ml,RiverBrand,Energy,Energy Shot,750,2.85
+BEV-004,ZenithCo Flavoured Milk 330ml,ZenithCo,Dairy,Flavoured Milk,330,1.51
+BEV-005,PureFlow Energy Shot 1000ml,PureFlow,Energy,Energy Shot,1000,4.31
+BEV-006,Spark Still Water 500ml,Spark,Water,Still Water,500,0.74
+BEV-007,Verve Yogurt Drink 750ml,Verve,Dairy,Yogurt Drink,750,3.25
+BEV-008,Spark Sports Drink 1000ml,Spark,Energy,Sports Drink,1000,5.03
+BEV-009,RiverBrand Energy Shot 250ml,RiverBrand,Energy,Energy Shot,250,1.09
+BEV-010,ZenithCo Still Water 250ml,ZenithCo,Water,Still Water,250,0.47
+BEV-011,PureFlow Yogurt Drink 1000ml,PureFlow,Dairy,Yogurt Drink,1000,3.71
+BEV-012,Spark Flavoured Milk 500ml,Spark,Dairy,Flavoured Milk,500,1.76
+BEV-013,RiverBrand Still Water 500ml,RiverBrand,Water,Still Water,500,0.79
+BEV-014,TopNote Sparkling Water 500ml,TopNote,Water,Sparkling Water,500,0.99
+BEV-015,Spark Energy Shot 330ml,Spark,Energy,Energy Shot,330,1.63
